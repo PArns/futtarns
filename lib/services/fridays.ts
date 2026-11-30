@@ -156,8 +156,17 @@ async function dropOrdersExcept(
   return deleted.length;
 }
 
-/** Hands a Friday to a host, or with `null` back to the default host. */
+/**
+ * Hands a Friday to a host, or with `null` back to the default host. Only an active member of
+ * the Stammtruppe hosts, whatever id the caller sends.
+ */
 export async function setHost(db: Db, date: IsoDate, hostId: number | null) {
+  if (hostId !== null) {
+    const [host] = await db.select().from(members).where(eq(members.id, hostId));
+    if (!host || host.kind !== 'member' || !host.active || !host.core) {
+      throw new ServiceError('Gastgeber kann nur jemand aus der Stammtruppe sein');
+    }
+  }
   await touch(db, date, { hostId, noHost: false });
 }
 
