@@ -103,6 +103,16 @@ describe('a Friday', () => {
     expect(view.hostIsDefault).toBe(false);
   });
 
+  it('only lets the Stammtruppe host, whatever id is sent', async () => {
+    const { patrick, anna } = await setup();
+    const guest = await addGuest(db, FRIDAY, 'Gast', anna.id);
+    const outside = (await createMember(db, { name: 'Dora', core: false }, patrick.id)).member;
+    await expect(setHost(db, FRIDAY, guest.id)).rejects.toThrow('Stammtruppe');
+    await expect(setHost(db, FRIDAY, outside.id)).rejects.toThrow('Stammtruppe');
+    await expect(setHost(db, FRIDAY, 999_999)).rejects.toThrow('Stammtruppe');
+    expect((await loadFriday(db, FRIDAY, BEFORE)).host?.id).toBe(patrick.id);
+  });
+
   it('gives silent members their default at the deadline, and nobody else', async () => {
     const { patrick, anna, ben, clara, pizzeria, margherita, salami } = await setup();
     await setDefaultDish(db, anna.id, pizzeria.id, {

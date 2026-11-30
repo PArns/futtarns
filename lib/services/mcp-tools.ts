@@ -987,11 +987,7 @@ export const TOOLS: McpTool[] = [
       } else if (args.host === 'default') {
         await setHost(db, date, null);
       } else {
-        const host = await personOf(db, args.host);
-        if (host.kind !== 'member' || !host.core) {
-          throw new ServiceError('Gastgeber kann nur jemand aus der Stammtruppe sein');
-        }
-        await setHost(db, date, host.id);
+        await setHost(db, date, (await personOf(db, args.host)).id);
       }
       return { date, host: person((await loadFriday(db, date, context.now)).host) };
     },
